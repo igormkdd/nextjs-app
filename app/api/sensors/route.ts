@@ -29,14 +29,14 @@ export const GET = withAuth(async () => {
                 records.push({
                     timestamp: data._time,
                     temperature: data["SHT40-temp"],
-                    humidity: data["SHT40-hum"],
+                    humidity: data["SHT40-hum"]
                 });
             },
             complete() {
                 resolve(
                     new NextResponse(JSON.stringify(records), {
                         status: 200,
-                        headers: { "Content-Type": "application/json" },
+                        headers: { "Content-Type": "application/json" }
                     })
                 );
             },
@@ -44,7 +44,7 @@ export const GET = withAuth(async () => {
                 console.error(error);
                 resolve(
                     new NextResponse(JSON.stringify({ error: "Failed to fetch sensor data" }), {
-                        status: 500,
+                        status: 500
                     })
                 );
             },

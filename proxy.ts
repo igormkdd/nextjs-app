@@ -38,10 +38,8 @@ export function proxy(request: NextRequest) {
 
     // Skip authorization if route is public
     const isProtected = protectedRoutes.some((route) => pathname.startsWith(route));
-    console.log(`Request to: ${pathname} is protected: ${isProtected}`);
 
     if (!isProtected) {
-        console.log('Public route accessed, skipping authorization');
         const res = NextResponse.next();
         Object.entries(CORS_HEADERS).forEach(([key, value]) => res.headers.set(key, value));
         return res;
