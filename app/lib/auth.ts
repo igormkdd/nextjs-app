@@ -39,7 +39,7 @@ export function withAuth(handler: (req: NextRequest, user: any) => Promise<NextR
         const token = authHeader.split(' ')[1];
 
         try {
-            const decoded = jwt.verify(token, JWT_SECRET);
+            const decoded = verifyToken(token);
             return handler(req, decoded);
         } catch (error) {
             console.error('JWT verification failed:', error);

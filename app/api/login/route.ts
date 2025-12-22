@@ -51,7 +51,7 @@ export async function POST(req: Request) {
             r.role.permissions.map((p) => p.permission.name)
         );
 
-        // Create JWT toekn
+        // Create JWT token
         const token = jwt.sign(
             {
                 userId: user.id,
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
                 permissions,
             },
             process.env.JWT_SECRET!,
-            { expiresIn: '1h' }
+            { expiresIn: '2h' }
         );
 
         return new NextResponse(

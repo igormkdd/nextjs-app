@@ -1,18 +1,18 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import jwt, { JwtPayload } from 'jsonwebtoken';
+import { JwtPayload } from 'jsonwebtoken';
+import { verifyToken } from './app/lib/auth';
 
 // Define which routes are protected
 const protectedRoutes = [
     '/api/admin',
-    '/api/settings',
-    '/api/secure',
+    '/api/settings'
 ];
 
 // Define which permissions each protected route requires
 const routePermissions: Record<string, string[]> = {
-    '/api/admin': ['ADMIN_ACCESS'],
-    '/api/settings': ['EDIT_SETTINGS'],
+    '/api/admin': ['CREATE_USER', 'VIEW_LOGS', 'READ_SENSORS', 'WRITE_SENSORS'],
+    '/api/settings': ['EDIT_SETTINGS']
 };
 
 const CORS_HEADERS = {
@@ -21,7 +21,11 @@ const CORS_HEADERS = {
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
-export function middleware(request: NextRequest) {
+export const config = {
+    matcher: '/api/:path*',
+};
+
+export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     // Handle CORS preflight requests
@@ -34,12 +38,16 @@ export function middleware(request: NextRequest) {
 
     // Skip authorization if route is public
     const isProtected = protectedRoutes.some((route) => pathname.startsWith(route));
+    console.log(`Request to: ${pathname} is protected: ${isProtected}`);
+
     if (!isProtected) {
+        console.log('Public route accessed, skipping authorization');
         const res = NextResponse.next();
         Object.entries(CORS_HEADERS).forEach(([key, value]) => res.headers.set(key, value));
         return res;
     }
 
+    console.log('Protected route accessed, performing authorization');
     // --- Authorization header validation ---
     const authHeader = request.headers.get('authorization');
     if (!authHeader?.startsWith('Bearer ')) {
@@ -52,17 +60,24 @@ export function middleware(request: NextRequest) {
     const token = authHeader.split(' ')[1];
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload & {
+        const decoded = verifyToken(token) as JwtPayload & {
             userId: string;
             roles?: string[];
             permissions?: string[];
         };
 
-        // Permission check for route
-        const requiredPermissions = routePermissions[pathname];
+        console.log('Decoded JWT payload:', decoded);
+
+        // Permission check for route (supports prefix matching, e.g., '/api/admin' matches '/api/admin/*')
+        const matchedRoute = Object.keys(routePermissions).find((route) => pathname.startsWith(route));
+        console.log('Matched route for permissions:', matchedRoute);
+        const requiredPermissions = matchedRoute ? routePermissions[matchedRoute] : undefined;
+
+        console.log('Required permissions for this route:', requiredPermissions);
+
         if (requiredPermissions && requiredPermissions.length > 0) {
             const userPermissions = decoded.permissions || [];
-            const hasAllPermissions = requiredPermissions.every((p) => userPermissions.includes(p));
+            const hasAllPermissions = requiredPermissions.every((permission) => userPermissions.includes(permission));
 
             if (!hasAllPermissions) {
                 return new NextResponse(JSON.stringify({ error: 'Forbidden: Insufficient permissions' }), {
@@ -83,15 +98,11 @@ export function middleware(request: NextRequest) {
         Object.entries(CORS_HEADERS).forEach(([key, value]) => response.headers.set(key, value));
         return response;
     } catch (err: any) {
-        console.error('JWT verification failed:', err.message);
+        console.error('JWT verification failed:', err?.message);
 
-        return new NextResponse(
-            JSON.stringify({ error: 'Unauthorized: Invalid or expired token' }),
-            { status: 401, headers: CORS_HEADERS }
-        );
+        return new NextResponse(JSON.stringify({ error: 'Unauthorized: Invalid or expired token' }), {
+            status: 401,
+            headers: CORS_HEADERS,
+        });
     }
 }
-
-export const config = {
-    matcher: '/api/:path*',
-};

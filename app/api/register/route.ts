@@ -33,11 +33,11 @@ export async function POST(req: Request) {
             return new Response(JSON.stringify({ error: 'Email already exists' }), { status: 409 });
         }
 
-        // User role "user" must exists - important. Otherwise it will fail. Also improve it later
-        let userRole = await prisma.role.findUnique({ where: { name: 'user' } });
+        // User role "Viewer" must exists - important. Otherwise it will fail. Also improve it later
+        let userRole = await prisma.role.findUnique({ where: { name: 'Viewer' } });
         if (!userRole) {
             userRole = await prisma.role.create({
-                data: { name: 'user', description: 'Default role for new users' },
+                data: { name: 'Viewer', description: 'Default role for new users' },
             });
         }
 
@@ -68,6 +68,6 @@ export async function POST(req: Request) {
         );
     } catch (err) {
         console.error('Registration error:', err);
-        return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500 });
+        return new Response(JSON.stringify({ error: 'Internal server error:' }), { status: 500 });
     }
 }

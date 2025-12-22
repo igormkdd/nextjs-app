@@ -1,18 +1,13 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { NextRequest, NextResponse } from 'next/server';
+import { withAuth } from '@/app/lib/auth';
 
-export async function GET(req: NextRequest) {
-    const userHeader = req.headers.get('x-user');
-    const user = userHeader ? JSON.parse(userHeader) : null;
+export const GET = withAuth(async (req: NextRequest, user: any) => {
+    console.log("Admin GET request received");
 
-    if (!user) {
-        return new NextResponse(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
-    }
+    return new NextResponse(JSON.stringify({ message: 'Admin Area' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+    });
+});
 
-    return new NextResponse(
-        JSON.stringify({
-            message: 'Welcome to Admin area',
-            user
-        }),
-        { status: 200 }
-    );
-}

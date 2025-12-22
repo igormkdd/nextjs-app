@@ -11,7 +11,7 @@ async function main() {
         { name: 'CREATE_USER', description: 'Can create users' },
         { name: 'VIEW_LOGS', description: 'Can view system logs' },
         { name: 'READ_SENSORS', description: 'Can read sensor data' },
-        { name: 'WRITE_SENSORS', description: 'Can write sensor data' },
+        { name: 'WRITE_SENSORS', description: 'Can write sensor data' }
     ];
 
     for (const perm of permissions) {
@@ -24,8 +24,8 @@ async function main() {
 
     // Roles
     const roles = [
-        { name: 'Admin', description: 'System administrator' },
-        { name: 'Viewer', description: 'Read-only access' },
+        { name: 'Admin', description: 'Administrator with full access' },
+        { name: 'Viewer', description: 'Read-only access to sensors' }
     ];
 
     for (const role of roles) {
@@ -82,7 +82,25 @@ async function main() {
         },
     });
 
-    console.log('Seeding complete. Admin user:', adminUser.username);
+    console.log('Seeding complete. Admin user: ', adminUser.username);
+
+    // Regular user
+    const hashedPassword2 = await bcrypt.hash('igor1234', 10);
+    const regularUser = await prisma.user.upsert({
+        where: { username: 'ijanevski' },
+        update: {},
+        create: {
+            name: 'Read-Only User',
+            username: 'ijanevski',
+            email: 'ijanevski@ijanevski.com',
+            password: hashedPassword2,
+            roles: {
+                create: [{ roleId: viewerRole!.id }],
+            },
+        },
+    });
+
+    console.log('Seeding complete. Regular user: ', regularUser.username);
 }
 
 main()
