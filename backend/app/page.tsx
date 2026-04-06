@@ -9,7 +9,7 @@ export default function Home() {
 
         <p>Device: <strong>ESP32C6 Zero</strong></p>
         <p>Sensor: <strong>SHT40</strong></p>
-        <p>API Version: <strong>0.6</strong></p>
+        <p>API Version: <strong>0.7</strong></p>
       </main>
 
       <Footer />
